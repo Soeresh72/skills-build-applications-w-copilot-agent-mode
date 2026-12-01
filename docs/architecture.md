@@ -30,13 +30,15 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React Router views and the shared API client for relative `/api` requests; show accessible loading, empty, success, and error states.
+- Logic tier decision: Keep HTTP handling in Express routes and validation and business rules in services; return deliberate 4xx responses for invalid requests.
+- Data tier decision: Define required fields and relationships in Mongoose schemas; use stable upserts for demo data, preserving unrelated records and reconciling previous team membership.
+- Activity tracking approach: Validate existing user and team IDs, type, and minutes before creating an activity with points and a date; list stored activities.
+- Team management approach: Validate team name and mascot, preserve member references, and expose created and listed teams.
+- Leaderboard approach: Sum activity points by team, sort totals descending, and assign 1-based ranks.
+- Workout suggestions approach: Find the user by email and recommend workouts matching their goal or recent activity, with an explanatory reason; return 4xx for an unknown user.
+
+Implement and test the data tier first, then the API services and routes, and finally the React views. Verify the integrated application after the individual contracts pass.
 
 ## Test plan
 
@@ -47,3 +49,9 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Baseline after `npm ci` in both tiers:
+
+- `npm test --prefix octofit-tracker/backend`: four schema validation tests fail because required rules are missing. The seed test and API suite could not start their isolated MongoDB server because downloading its binary failed with `ENOTFOUND fastdl.mongodb.org`; rerun with the binary available before interpreting integration results.
+- `npm test --prefix octofit-tracker/frontend`: all 15 tests fail because the capability views are placeholders and do not yet load API data or expose the required states.
+- No local MongoDB server was running. Start MongoDB on port `27017` before manually seeding and exercising the application. After implementation, run the focused commands above, both builds, the seed twice, and manually verify all four journeys and an error path.
